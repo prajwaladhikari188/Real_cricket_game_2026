@@ -1,0 +1,12 @@
+[project]
+name = "real-cricket-2026"
+version = "2.0.0"
+description = "Real Cricket 2026 - Nepal Premier League (NPL) Franchise Edition web game powered by Python Flask, SQLite, and a zero-dependency 3D-projected Canvas stadium renderer."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "Flask>=3.1.0,<4.0",
+]
+
+[project.scripts]
+real-cricket-2026 = "real_cricket_2026:main"
