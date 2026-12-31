@@ -1,0 +1,458 @@
+/* NPL 2026 — 7-Team Live Player Auction Room + Printable A4 Paper Registration Sheets */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: radial-gradient(circle at top, #0f1d40 0%, #050a18 70%);
+  color: #f1f5f9;
+  min-height: 100vh;
+}
+
+.hidden { display: none !important; }
+
+.toast-box {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  background: #0f172a;
+  border-left: 4px solid #facc15;
+  color: #f8fafc;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+.toast.err { border-left-color: #ef4444; color: #fecaca; }
+
+/* Header */
+.npl7-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 18px;
+  background: linear-gradient(90deg, #061433 0%, #0e245c 50%, #061433 100%);
+  border-bottom: 2px solid #facc15;
+}
+
+.brand-left { display: flex; align-items: center; gap: 12px; }
+.brand-badge {
+  background: linear-gradient(135deg, #facc15, #d97706);
+  color: #0f172a;
+  font-weight: 900;
+  padding: 8px 12px;
+  border-radius: 8px;
+  letter-spacing: 0.06em;
+}
+.npl7-header h1 { margin: 0; font-size: 18px; color: #ffffff; }
+.subtitle { margin: 2px 0 0; font-size: 12px; color: #fde68a; }
+
+.hdr-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.hdr-btn {
+  text-decoration: none;
+  background: rgba(15, 23, 42, 0.9);
+  color: #e2e8f0;
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hdr-btn:hover { border-color: #facc15; color: #fde047; }
+.hdr-btn.gold { background: #facc15; color: #0f172a; border-color: #fef08a; }
+
+/* Capacity Formula Strip (6×7=42, 15×7=105, 21×7=147) */
+.capacity-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+  padding: 10px 18px;
+  background: rgba(2, 6, 23, 0.72);
+  border-bottom: 1px solid rgba(250, 204, 21, 0.25);
+}
+
+.cap-card {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  border-radius: 9px;
+  padding: 8px 12px;
+}
+.cap-card small { display: block; font-size: 10px; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.06em; }
+.cap-card strong { font-size: 18px; color: #facc15; }
+.cap-card span { font-size: 11px; color: #cbd5e1; margin-left: 6px; }
+
+/* Tabs */
+.npl7-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 18px;
+  background: rgba(6, 14, 34, 0.85);
+}
+.tab-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.tab-btn.active { background: linear-gradient(95deg, #b45309, #facc15); color: #0f172a; border-color: #fef08a; }
+
+.npl7-main { padding: 14px 18px 28px; max-width: 1520px; margin: 0 auto; }
+
+.panel-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(250, 204, 21, 0.32);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+}
+.muted-note { display: block; font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
+.bar-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.btn-gold {
+  background: linear-gradient(95deg, #d97706, #facc15);
+  color: #0f172a;
+  border: 1px solid #fef08a;
+  border-radius: 7px;
+  padding: 8px 14px;
+  font-weight: 900;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.btn-secondary {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 7px;
+  padding: 8px 12px;
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+.btn-sold {
+  background: linear-gradient(95deg, #15803d, #22c55e);
+  color: #fff;
+  border: 1px solid #86efac;
+  border-radius: 7px;
+  padding: 9px 16px;
+  font-weight: 900;
+  font-size: 13px;
+  cursor: pointer;
+}
+.btn-warn { background: #b45309; color: #fff; border: 1px solid #fde047; border-radius: 7px; padding: 8px 12px; font-weight: 800; cursor: pointer; }
+.btn-danger { background: #991b1b; color: #fff; border: 1px solid #f87171; border-radius: 7px; padding: 8px 12px; font-weight: 800; cursor: pointer; }
+
+/* Retention Form & 7 Team Cards */
+.retention-controls {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 0.7fr auto;
+  gap: 10px;
+  align-items: end;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+@media (max-width: 900px) { .retention-controls { grid-template-columns: 1fr; } }
+.retention-controls label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #93c5fd; font-weight: 700; }
+.retention-controls select, .retention-controls input, .search-input, .settings-form input {
+  background: #020617;
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 6px;
+  padding: 7px 9px;
+  font-size: 12.5px;
+}
+
+.ret-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 10px;
+}
+.ret-card {
+  background: rgba(15, 23, 42, 0.92);
+  border: 1.5px solid rgba(250, 204, 21, 0.35);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.ret-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; border-bottom: 2px solid #facc15; padding-bottom: 6px; }
+.ret-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  background: rgba(30, 41, 59, 0.78);
+  margin-bottom: 4px;
+}
+.ret-item button {
+  background: transparent;
+  border: 1px solid #ef4444;
+  color: #fca5a5;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+/* Live Physical Auction Board */
+.auction-board-layout {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 1040px) { .auction-board-layout { grid-template-columns: 1fr; } }
+
+.central-board {
+  position: relative;
+  border-radius: 14px;
+  padding: 16px;
+  background:
+    linear-gradient(180deg, rgba(6, 14, 38, 0.88) 0%, rgba(10, 18, 42, 0.95) 100%),
+    url('/static/auction/npl_2026_stage.jpg') center/cover no-repeat;
+  border: 2px solid #facc15;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.hammer-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 6, 23, 0.88);
+  text-align: center;
+}
+.hammer-stamp {
+  font-size: 56px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  padding: 10px 34px;
+  border: 6px solid #22c55e;
+  color: #bbf7d0;
+  background: rgba(6, 78, 59, 0.9);
+  border-radius: 12px;
+  transform: rotate(-6deg);
+}
+.hammer-stamp.unsold { border-color: #f87171; color: #fecaca; background: rgba(127, 29, 29, 0.9); }
+.hammer-detail { margin-top: 14px; font-size: 20px; color: #fde047; font-weight: 800; }
+
+.board-topbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.live-pill { background: #dc2626; color: #fff; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 900; }
+.timer-pill { background: #020617; color: #facc15; border: 2px solid #facc15; border-radius: 999px; padding: 4px 14px; font-weight: 900; font-size: 16px; }
+
+.active-player-board {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 16px;
+  background: rgba(2, 6, 23, 0.72);
+  border: 1.5px solid rgba(56, 189, 248, 0.55);
+  border-radius: 12px;
+  padding: 14px;
+  align-items: center;
+}
+.big-avatar {
+  width: 116px;
+  height: 132px;
+  border-radius: 12px;
+  border: 2.5px solid #facc15;
+  background: linear-gradient(155deg, #1d4ed8, #0f172a);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  font-weight: 900;
+}
+.big-price-row { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+.price-box { background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(250, 204, 21, 0.45); border-radius: 8px; padding: 6px 12px; }
+.price-box small { display: block; font-size: 10px; color: #93c5fd; text-transform: uppercase; }
+.price-box strong { font-size: 20px; color: #facc15; }
+
+.auctioneer-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.announcement-box {
+  background: rgba(120, 53, 15, 0.52);
+  border-left: 4px solid #facc15;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12.5px;
+}
+.bid-hist-box h4 { margin: 0 0 6px; font-size: 11.5px; color: #fde047; text-transform: uppercase; }
+.bid-hist-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.bid-chip { background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 999px; padding: 3px 10px; font-size: 11.5px; }
+
+/* 7-Team Manual Paddles */
+.paddles-panel {
+  background: rgba(10, 18, 42, 0.94);
+  border: 2px solid rgba(250, 204, 21, 0.5);
+  border-radius: 14px;
+  padding: 12px;
+}
+.paddles-panel h3 { margin: 0 0 8px; font-size: 14px; color: #fde047; }
+.custom-bid-bar { margin-bottom: 10px; font-size: 12px; color: #cbd5e1; }
+.custom-bid-bar input { width: 100px; background: #020617; color: #facc15; border: 1px solid #facc15; border-radius: 5px; padding: 4px 8px; font-weight: 800; }
+
+.paddles-grid { display: flex; flex-direction: column; gap: 7px; }
+.paddle-btn {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.95);
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+}
+.paddle-btn:hover:not(:disabled) { border-color: #facc15; transform: translateX(2px); }
+.paddle-btn.leading { border-color: #facc15; box-shadow: 0 0 14px rgba(250, 204, 21, 0.35); }
+.paddle-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+.paddle-btn img { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; background: #fff; }
+.paddle-btn strong { display: block; font-size: 13px; }
+.paddle-btn small { font-size: 10.5px; color: #cbd5e1; }
+
+/* === SEVEN SEPARATE PRINTED-PAPER-STYLE SQUAD TABLES (A4) === */
+.filter-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip {
+  background: #1e293b;
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.chip.active { background: #facc15; color: #0f172a; border-color: #fef08a; }
+
+.seven-tables-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(560px, 1fr));
+  gap: 16px;
+}
+@media (max-width: 680px) { .seven-tables-grid { grid-template-columns: 1fr; } }
+
+.paper-sheet {
+  background: #fffdf7;
+  color: #0f172a;
+  border: 2px solid #cbd5e1;
+  border-top: 8px solid #1d4ed8;
+  border-radius: 8px;
+  padding: 14px 16px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+  page-break-after: always;
+}
+.paper-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #0f172a;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+}
+.paper-brand { display: flex; align-items: center; gap: 10px; }
+.paper-brand img { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; border: 1.5px solid #0f172a; }
+.paper-brand h3 { margin: 0; font-size: 17px; color: #0f172a; }
+.paper-brand small { color: #475569; font-weight: 700; }
+
+.paper-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+  font-size: 11px;
+}
+.paper-kpi {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  padding: 4px 7px;
+  text-align: center;
+}
+.paper-kpi strong { display: block; font-size: 13px; color: #0f172a; }
+
+.paper-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  margin-bottom: 8px;
+}
+.paper-table th {
+  background: #0f172a;
+  color: #fde047;
+  text-align: left;
+  padding: 5px 6px;
+  font-size: 10.5px;
+}
+.paper-table td {
+  border: 1px solid #cbd5e1;
+  padding: 4px 6px;
+  color: #0f172a;
+}
+.paper-table tr.row-retained td { background: #fef9c3; }
+.paper-table tr.row-sold td { background: #f0fdf4; }
+
+.paper-sign {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px dashed #64748b;
+  padding-top: 8px;
+  font-size: 11px;
+  color: #334155;
+}
+
+/* Dark Tables (Pool & Reports) */
+.table-wrap { overflow-x: auto; }
+.dark-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.dark-table th { background: #0f1d40; color: #fde047; text-align: left; padding: 7px 8px; border-bottom: 2px solid #facc15; }
+.dark-table td { padding: 6px 8px; border-bottom: 1px solid rgba(148, 163, 184, 0.2); }
+
+.reports-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px; }
+@media (max-width: 960px) { .reports-grid { grid-template-columns: 1fr; } }
+.report-card { background: rgba(15, 23, 42, 0.92); border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 10px; padding: 12px; }
+.report-card h3 { margin: 0 0 8px; color: #fde047; font-size: 14px; }
+.full-span { grid-column: 1 / -1; }
+.settings-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.settings-form label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: #cbd5e1; }
+.sep { border: none; border-top: 1px solid rgba(148, 163, 184, 0.25); margin: 12px 0; }
+
+/* Official A4 Print Mode */
+@media print {
+  body { background: #ffffff !important; color: #000000 !important; }
+  .no-print { display: none !important; }
+  .pane { display: none !important; }
+  #pane-tables { display: block !important; }
+  .seven-tables-grid { display: block !important; }
+  .paper-sheet { box-shadow: none !important; border: 1.5px solid #000 !important; margin-bottom: 20px; page-break-after: always; }
+}

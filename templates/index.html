@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ game_name }} — Nepal Premier League</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23c9182b' stroke='%23fde047' stroke-width='4'/%3E%3Cpath d='M16 14 Q32 32 16 50 M48 14 Q32 32 48 50' stroke='%23ffffff' stroke-width='3' fill='none' stroke-dasharray='4 4'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auction.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/ceremony.css') }}" />
+</head>
+<body>
+  <div id="app" class="app-root">
+    <canvas id="stadium-canvas" aria-label="Real Cricket 2026 3D Stadium"></canvas>
+
+    <div class="broadcast-vignette" aria-hidden="true"></div>
+    <div id="toast-layer" class="toast-layer" aria-live="polite"></div>
+
+    <!-- Top-right quick utility bar -->
+    <div class="utility-bar">
+      <button id="btn-lang-cycle" class="icon-btn" title="Switch Commentary Language (K)">नेपाली + हिन्दी</button>
+      <button id="btn-voice-toggle" class="icon-btn active-voice" title="Toggle Spoken Commentary TTS (V)">🎙 Voice On</button>
+      <button id="btn-theme-cycle" class="icon-btn" title="Switch stadium time (T)">🌇 Dusk</button>
+      <button id="btn-cam-cycle" class="icon-btn" title="Switch camera angle (C)">🎥 Broadcast</button>
+      <button id="btn-mute" class="icon-btn" title="Mute / Unmute SFX (M)">🔊 SFX</button>
+    </div>
+
+    <!-- Live Broadcast Scorebug -->
+    <header id="scorebug" class="scorebug hidden">
+      <div class="scorebug-left">
+        <div class="scorebug-brand">NPL 26</div>
+        <div id="sb-team-badge" class="team-badge">BRK</div>
+        <div class="scorebug-score-block">
+          <div class="score-main">
+            <span id="sb-score">0/0</span>
+            <span id="sb-overs" class="score-overs">(0.0)</span>
+            <span id="sb-pp-badge" class="pp-badge hidden">P1</span>
+          </div>
+          <div id="sb-subline" class="score-subline">vs CHR • CRR 0.00</div>
+        </div>
+      </div>
+
+      <div class="scorebug-center">
+        <div id="sb-context-pill" class="context-pill">1ST INNINGS • 2 OV</div>
+        <div id="sb-over-balls" class="over-balls"></div>
+        <div id="sb-conditions" class="cond-line">BALANCED • CLEAR • DRS 1</div>
+      </div>
+
+      <div class="scorebug-right">
+        <div class="scorebug-actions-row">
+          <button id="btn-open-drs-center" class="mini-btn" title="DRS Third Umpire & Hawk-Eye (R)">🎥 DRS</button>
+          <button id="btn-team-players" class="mini-btn" title="Both Teams Playing XI (X)">👥 Team XI</button>
+          <button id="btn-analytics" class="mini-btn" title="Wagon Wheel & Pitch Map (A)">📊 Stats</button>
+          <button id="btn-sim-innings" class="mini-btn" title="Simulate rest of innings">⏩ Sim</button>
+          <button id="btn-pause" class="mini-btn" title="Pause (P)">⏸</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dedicated Live BATTERS SECTION (Left Broadcast Panel) -->
+    <aside id="batters-panel" class="side-player-panel batters-panel hidden" aria-label="Active Batters">
+      <div class="side-section-head">
+        <span class="sec-kicker">🏏 BATTERS</span>
+        <span id="bat-team-pill" class="sec-team-pill">BRK</span>
+      </div>
+      <div id="striker-card" class="live-player-card active-card"></div>
+      <div id="nonstriker-card" class="live-player-card"></div>
+      <div id="partnership-strip" class="partnership-strip">Partnership: 0 (0)</div>
+    </aside>
+
+    <!-- Dedicated Live BOWLER SECTION (Right Broadcast Panel) -->
+    <aside id="bowler-panel" class="side-player-panel bowler-panel hidden" aria-label="Active Bowler">
+      <div class="side-section-head">
+        <span class="sec-kicker">⚾ BOWLER</span>
+        <span id="bowl-team-pill" class="sec-team-pill">CHR</span>
+      </div>
+      <div id="bowler-card" class="live-player-card active-card"></div>
+      <div id="field-strip" class="partnership-strip">Field: Powerplay Ring</div>
+    </aside>
+
+    <!-- Dedicated Live DRS & THIRD UMPIRE SECTION (All Game Modes: Batting & Bowling) -->
+    <aside id="drs-hud-panel" class="side-player-panel drs-hud-panel hidden" aria-label="DRS Decision Review System">
+      <div class="side-section-head">
+        <span class="sec-kicker">🎥 DRS • 3RD UMPIRE</span>
+        <span id="drs-hud-status-badge" class="drs-badge-pill">READY</span>
+      </div>
+      <div class="drs-reviews-strip">
+        <div class="drs-rev-item">
+          <small>BAT REVIEWS</small>
+          <strong id="drs-bat-dots">●● (2)</strong>
+        </div>
+        <div class="drs-rev-item">
+          <small>BWL REVIEWS</small>
+          <strong id="drs-bowl-dots">●● (2)</strong>
+        </div>
+      </div>
+      <div id="drs-hud-note" class="partnership-strip">Ball-tracking &amp; UltraEdge active for Batting &amp; Bowling</div>
+      <div class="drs-hud-actions">
+        <button id="btn-hud-challenge" class="drs-hud-btn challenge" type="button" disabled>🎥 CHALLENGE (R)</button>
+        <button id="btn-hud-hawkeye" class="drs-hud-btn" type="button">🎯 HAWK-EYE</button>
+      </div>
+    </aside>
+
+    <!-- Dynamic event banner -->
+    <div id="event-banner" class="event-banner hidden">
+      <div id="event-badge" class="event-badge">SIX!</div>
+      <div id="event-sub" class="event-sub">PERFECT TIMING</div>
+      <button id="btn-drs-review" class="drs-trigger-btn hidden">🎥 CHALLENGE WITH DRS (R)</button>
+    </div>
+
+    <!-- Live Dual Nepali & Hindi Commentary Ticker -->
+    <div id="commentary-bar" class="commentary-bar hidden">
+      <span class="live-dot"></span>
+      <div id="commentary-text" class="commentary-lines">
+        <span><em class="lang-tag ne">नेपाली</em> खेल सुरु हुँदैछ!</span>
+        <span><em class="lang-tag hi">हिन्दी</em> मुकाबला शुरू हो रहा है!</span>
+      </div>
+    </div>
+
+    <!-- Live Batting / Bowling Control Dock -->
+    <section id="control-dock" class="control-dock hidden">
+      <div class="timing-row">
+        <span id="timing-title" class="timing-title">TIMING</span>
+        <div id="timing-track" class="timing-track">
+          <div class="timing-zone good"></div>
+          <div class="timing-zone perfect"></div>
+          <div id="timing-needle" class="timing-needle"></div>
+        </div>
+        <span id="meter-readout" class="meter-readout">PWR 1.2x • STRAIGHT</span>
+      </div>
+
+      <!-- Batting controls -->
+      <div id="batting-controls" class="controls-grid">
+        <div class="shot-buttons" id="shot-buttons"></div>
+        <div class="sliders-col">
+          <label class="slider-control">
+            <span>AIM <strong id="aim-val">CENTER</strong></span>
+            <input id="aim-slider" type="range" min="-2" max="2" step="0.25" value="0" />
+          </label>
+          <label class="slider-control">
+            <span>POWER <strong id="power-val">1.20x</strong></span>
+            <input id="power-slider" type="range" min="0.5" max="2.0" step="0.1" value="1.2" />
+          </label>
+          <button id="btn-loft-toggle" class="loft-toggle" type="button" title="Toggle Lofted Shot (L)">
+            <kbd>L</kbd> GROUNDED
+          </button>
+        </div>
+        <button id="btn-play-shot" class="primary-action-btn">
+          <span class="btn-kicker">SPACE / CLICK</span>
+          <span id="btn-play-shot-label">SWING BAT</span>
+        </button>
+      </div>
+
+      <!-- Bowling controls -->
+      <div id="bowling-controls" class="controls-grid hidden">
+        <div class="shot-buttons" id="delivery-buttons"></div>
+        <div class="sliders-col">
+          <label class="slider-control">
+            <span>LINE <strong id="line-val">STUMPS</strong></span>
+            <input id="line-slider" type="range" min="-2.2" max="2.2" step="0.15" value="0" />
+          </label>
+          <label class="slider-control">
+            <span>LENGTH <strong id="length-val">GOOD</strong></span>
+            <input id="length-slider" type="range" min="0.15" max="0.95" step="0.05" value="0.56" />
+          </label>
+          <div id="field-preset-bar" class="field-preset-bar" title="Tactical Field Preset (F)"></div>
+        </div>
+        <button id="btn-bowl-ball" class="primary-action-btn bowl-btn">
+          <span class="btn-kicker">SPACE / CLICK</span>
+          <span>DELIVER</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ OVERLAY SCREENS ============ -->
+
+    <!-- Main Menu -->
+    <main id="screen-menu" class="overlay-screen">
+      <div class="menu-hero">
+        <div class="hero-pill">NEPAL PREMIER LEAGUE • 8 TEAMS • 32-MATCH TROPHY</div>
+        <h1 class="hero-title">REAL CRICKET <span>2026</span></h1>
+        <p class="hero-subtitle">Real NPL Squads • Dual Nepali & Hindi Commentary • 32-Match Trophy • DRS Hawk-Eye</p>
+
+        <nav class="menu-list" aria-label="Main menu">
+          <button class="menu-item active" data-action="quick-match">
+            <span class="menu-idx">01</span>
+            <span class="menu-copy"><strong>Quick Match & Team Select</strong><small>Pick 8 NPL teams, Batters, Bowlers, XI order & commentary</small></span>
+            <span class="menu-arrow">→</span>
+          </button>
+          <button class="menu-item" data-action="tournament">
+            <span class="menu-idx">02</span>
+            <span class="menu-copy"><strong>NPL Trophy (32 Matches)</strong><small>28 League Fixtures + Qualifier 1, Eliminator, Q2 & Final</small></span>
+            <span class="menu-arrow">→</span>
+          </button>
+          <button class="menu-item" data-action="franchises">
+            <span class="menu-idx">03</span>
+            <span class="menu-copy"><strong>NPL Franchises & Squads</strong><small>All 8 official NPL teams — Batters, All-Rounders & Bowlers</small></span>
+            <span class="menu-arrow">→</span>
+          </button>
+          <button class="menu-item" data-action="leaders">
+            <span class="menu-idx">04</span>
+            <span class="menu-copy"><strong>Season Leaders</strong><small>Orange Cap, Purple Cap & Six Kings</small></span>
+            <span class="menu-arrow">→</span>
+          </button>
+          <button class="menu-item" data-action="auction">
+            <span class="menu-idx">05</span>
+            <span class="menu-copy"><strong>NPL &amp; Global Auction Room</strong><small>Live Bidding • IPL, PSL, BBL, SA20, LPL, The Hundred &amp; Multiplayer</small></span>
+            <span class="menu-arrow">→</span>
+          </button>
+          <button class="menu-item" data-action="history">
+            <span class="menu-idx">06</span>
+            <span class="menu-copy"><strong>Match History</strong><small>Past results & full innings scorecards</small></span>
+            <span class="menu-arrow">→</span>
+          </button>
+          <button class="menu-item" data-action="how-to-play">
+            <span class="menu-idx">07</span>
+            <span class="menu-copy"><strong>How to Play</strong><small>Controls, Nepali/Hindi commentary, DRS & 32-match rules</small></span>
+            <span class="menu-arrow">→</span>
+          </button>
+        </nav>
+      </div>
+    </main>
+
+    <!-- Match Setup & Proper Team Selection -->
+    <section id="screen-setup" class="overlay-screen hidden">
+      <div class="panel-card wide-panel">
+        <div class="panel-header">
+          <div>
+            <span class="eyebrow">TEAM SELECTION & MATCH SETUP</span>
+            <h2>Select NPL Franchise, Batters, Bowlers & Conditions</h2>
+          </div>
+          <button class="ghost-btn" data-nav="menu">← Menu</button>
+        </div>
+
+        <div class="setup-grid">
+          <div class="setup-block">
+            <label class="block-label">YOUR NPL FRANCHISE (8 TEAMS)</label>
+            <div id="setup-my-team" class="team-chip-grid"></div>
+          </div>
+          <div class="setup-block">
+            <label class="block-label">OPPONENT FRANCHISE</label>
+            <div id="setup-opp-team" class="team-chip-grid"></div>
+          </div>
+        </div>
+
+        <!-- Team Players Section (Batters, All-Rounders, Bowlers for Your Team & Opponent) -->
+        <div class="xi-preview-box">
+          <div class="xi-header">
+            <div>
+              <strong id="xi-team-title">Team Players</strong>
+              <span id="xi-team-meta" class="muted"></span>
+            </div>
+            <div class="seg-group">
+              <button class="seg-btn active" id="btn-xi-tab-my" type="button">Your Playing XI</button>
+              <button class="seg-btn" id="btn-xi-tab-opp" type="button">Opponent XI</button>
+            </div>
+          </div>
+          <p class="muted" id="xi-swap-hint" style="font-size:11px;margin-bottom:8px;">
+            Click two players to swap batting order, or click 👑 to set captain.
+          </p>
+          <div id="setup-xi-sections" class="squad-sections-wrap"></div>
+        </div>
+
+        <div class="setup-options-row">
+          <div class="option-group">
+            <label class="block-label">OVERS</label>
+            <div id="setup-overs" class="seg-group"></div>
+          </div>
+          <div class="option-group">
+            <label class="block-label">DIFFICULTY</label>
+            <div id="setup-difficulty" class="seg-group"></div>
+          </div>
+          <div class="option-group">
+            <label class="block-label">COMMENTARY</label>
+            <div id="setup-lang" class="seg-group"></div>
+          </div>
+        </div>
+
+        <div class="setup-options-row">
+          <div class="option-group">
+            <label class="block-label">PITCH SURFACE</label>
+            <div id="setup-pitch" class="seg-group"></div>
+          </div>
+          <div class="option-group">
+            <label class="block-label">WEATHER / DEW</label>
+            <div id="setup-weather" class="seg-group"></div>
+          </div>
+        </div>
+
+        <div id="pitch-report-box" class="pitch-report-box"></div>
+
+        <div class="panel-footer">
+          <div id="setup-summary" class="setup-summary">Select franchises to begin.</div>
+          <button id="btn-proceed-toss" class="cta-btn">Proceed to Toss →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Match Team Players Modal (Both Batting & Bowling XI with Live Stats) -->
+    <section id="screen-match-players" class="overlay-screen hidden">
+      <div class="panel-card wide-panel">
+        <div class="panel-header">
+          <div>
+            <span class="eyebrow">LIVE SQUAD TRACKER</span>
+            <h2>Batters, Bowlers & Team Playing XIs</h2>
+          </div>
+          <button class="ghost-btn" id="btn-close-match-players">✕ Back to Match</button>
+        </div>
+        <div id="match-players-body" class="match-players-grid"></div>
+      </div>
+    </section>
+
+    <!-- IPL-Style Broadcast NPL Toss Ceremony -->
+    <section id="screen-toss" class="overlay-screen hidden">
+      <div class="panel-card ipl-toss-card">
+        <div class="ipl-toss-topbar">
+          <span class="ipl-live-tag">● SIDDHARTHA BANK NPL 2026 • LIVE PITCHSIDE TOSS</span>
+          <span id="toss-venue" class="ipl-venue-meta">TU International Ground • Balanced</span>
+        </div>
+
+        <h2 id="toss-title" class="ipl-fixture-title">Janakpur Bolts vs Kathmandu Gurkhas</h2>
+        <div id="toss-pitch-advisor" class="toss-pitch-advisor">🏏 Pitch Report: Balanced surface — fair contest for bat &amp; ball.</div>
+
+        <div class="ipl-toss-stage">
+          <!-- Left Captain Card (Team A) -->
+          <div id="toss-cap-a" class="captain-card">
+            <div class="cap-role-tag">HOME CAPTAIN • CALLER</div>
+            <div id="toss-badge-a" class="cap-team-badge">JKB</div>
+            <div id="toss-jersey-a" class="toss-jersey-wrap"></div>
+            <div id="toss-team-a" class="cap-team-name">Janakpur Bolts</div>
+            <div id="toss-captain-a" class="cap-player-name">Anil Sah (C)</div>
+            <div id="toss-winner-a" class="cap-winner-pill hidden">🏆 TOSS WINNER</div>
+          </div>
+
+          <!-- Center Coin & Broadcast Controls -->
+          <div class="toss-center-arena">
+            <div class="referee-tag">MATCH REFEREE • CAN OFFICIAL PANEL</div>
+            <div class="coin-stage">
+              <div id="toss-coin" class="coin-disc ipl-coin">
+                <span class="coin-ring">NPL</span>
+              </div>
+            </div>
+
+            <!-- Step 1: Call & Spin -->
+            <div id="toss-controls" class="toss-step-box">
+              <div class="block-label" id="toss-call-prompt">CAPTAIN'S CALL</div>
+              <div class="seg-group ipl-call-group">
+                <button class="seg-btn active" data-call="heads">HEADS</button>
+                <button class="seg-btn" data-call="tails">TAILS</button>
+              </div>
+              <button id="btn-flip-coin" class="cta-btn ipl-spin-btn">🪙 SPIN THE COIN</button>
+            </div>
+
+            <!-- Step 2: Winner Picks Bat or Bowl (IPL style) -->
+            <div id="toss-decision-step" class="toss-step-box hidden">
+              <div id="toss-won-heading" class="toss-won-heading">YOU WON THE TOSS!</div>
+              <div class="block-label">CAPTAIN'S CHOICE — ELECT TO:</div>
+              <div class="ipl-decision-row">
+                <button id="btn-elect-bat" class="cta-btn ipl-elect-btn" type="button">🏏 BAT FIRST</button>
+                <button id="btn-elect-bowl" class="cta-btn ipl-elect-btn bowl" type="button">⚾ BOWL FIRST</button>
+              </div>
+            </div>
+
+            <!-- Step 3: Official IPL Broadcast Toss Graphic & Captain Quotes -->
+            <div id="toss-result" class="toss-step-box hidden">
+              <div id="toss-verdict-banner" class="ipl-verdict-banner">
+                JANAKPUR BOLTS WON THE TOSS &amp; OPTED TO BAT
+              </div>
+              <div id="toss-quotes-box" class="toss-quotes-box"></div>
+              <button id="btn-start-innings-1" class="cta-btn ipl-start-btn">TAKE THE FIELD →</button>
+            </div>
+          </div>
+
+          <!-- Right Captain Card (Team B) -->
+          <div id="toss-cap-b" class="captain-card">
+            <div class="cap-role-tag">AWAY CAPTAIN • SPINNER</div>
+            <div id="toss-badge-b" class="cap-team-badge">KMG</div>
+            <div id="toss-jersey-b" class="toss-jersey-wrap"></div>
+            <div id="toss-team-b" class="cap-team-name">Kathmandu Gurkhas</div>
+            <div id="toss-captain-b" class="cap-player-name">Karan KC (C)</div>
+            <div id="toss-winner-b" class="cap-winner-pill hidden">🏆 TOSS WINNER</div>
+          </div>
+        </div>
+
+        <!-- Dedicated Live Toss Broadcast Commentary Panel (Nepali + Hindi + English + Voice) -->
+        <div class="toss-comm-panel">
+          <div class="toss-comm-head">
+            <span class="live-dot"></span>
+            <span>🎤 LIVE PITCHSIDE TOSS COMMENTARY</span>
+            <span id="toss-speaking-pill" class="speaking-pill hidden">🔊 SPEAKING</span>
+            <div class="toss-comm-actions">
+              <button id="btn-toss-voice" class="mini-btn active-voice" type="button" title="Toggle Toss Voice Commentary (V)">🎙 Voice On</button>
+              <button id="btn-toss-lang" class="mini-btn" type="button">नेपाली + हिन्दी</button>
+            </div>
+          </div>
+          <div id="toss-comm-body" class="commentary-lines"></div>
+          <div id="toss-comm-log" class="toss-comm-log"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Broadcast DRS & Third Umpire Studio Modal (All Game Modes) -->
+    <section id="screen-drs" class="overlay-screen hidden">
+      <div class="panel-card wide-panel drs-studio-card">
+        <div class="panel-header">
+          <div>
+            <span class="eyebrow">THIRD UMPIRE • DRS HAWK-EYE &amp; ULTRAEDGE STUDIO</span>
+            <h2 id="drs-verdict-title">DECISION PENDING</h2>
+            <p id="drs-subtitle" class="muted">Checking delivery telemetry...</p>
+          </div>
+          <div class="header-btns">
+            <span id="drs-studio-reviews-pill" class="context-pill">BAT 2 • BWL 2</span>
+            <button id="btn-drs-studio-challenge" class="cta-btn small-cta hidden" type="button">🎥 CHALLENGE NOW (R)</button>
+            <button id="btn-close-drs" class="ghost-btn" type="button">✕ Back to Match</button>
+          </div>
+        </div>
+
+        <div class="drs-steps-bar">
+          <span class="drs-step active">1. ORIGINAL CALL: <strong id="drs-orig-call">OUT</strong></span>
+          <span class="drs-step active">2. ULTRAEDGE AUDIO</span>
+          <span class="drs-step active">3. HAWK-EYE BALL TRACKING</span>
+          <span class="drs-step active">4. 3RD UMPIRE VERDICT</span>
+        </div>
+
+        <div class="drs-studio-body">
+          <div class="chart-card">
+            <h3>🎯 Hawk-Eye Stump Target</h3>
+            <svg id="svg-drs-stumps" viewBox="0 0 240 200" class="chart-svg"></svg>
+          </div>
+          <div class="drs-telemetry-col">
+            <div class="drs-grid" style="margin-top:0;">
+              <div class="drs-box"><small>PITCHING</small><strong id="drs-pitching">—</strong></div>
+              <div class="drs-box"><small>IMPACT</small><strong id="drs-impact">—</strong></div>
+              <div class="drs-box"><small>WICKETS / EDGE</small><strong id="drs-wickets">—</strong></div>
+            </div>
+            <div class="chart-card" style="padding:10px;">
+              <h3>🔊 UltraEdge Snicko Waveform</h3>
+              <svg id="drs-ultraedge-svg" class="ultraedge-svg" viewBox="0 0 320 64"></svg>
+            </div>
+            <div id="drs-commentary" class="commentary-lines drs-comm-box"></div>
+            <div id="drs-history-log" class="drs-history-log"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Analytics Drawer -->
+    <section id="screen-analytics" class="overlay-screen hidden">
+      <div class="panel-card wide-panel">
+        <div class="panel-header">
+          <div>
+            <span class="eyebrow">BROADCAST ANALYTICS</span>
+            <h2>Wagon Wheel, Pitch Map & Score Charts</h2>
+          </div>
+          <button class="ghost-btn" id="btn-close-analytics">✕ Close</button>
+        </div>
+        <div class="tab-bar">
+          <button class="tab-btn active" data-an-tab="1">1st Innings</button>
+          <button class="tab-btn" data-an-tab="2">2nd Innings</button>
+        </div>
+        <div class="analytics-grid">
+          <div class="chart-card">
+            <h3>Wagon Wheel</h3>
+            <svg id="svg-wagon" viewBox="0 0 260 260" class="chart-svg"></svg>
+          </div>
+          <div class="chart-card">
+            <h3>Pitch Map</h3>
+            <svg id="svg-pitchmap" viewBox="0 0 220 260" class="chart-svg"></svg>
+          </div>
+          <div class="chart-card">
+            <h3>Manhattan (Runs / Over)</h3>
+            <svg id="svg-manhattan" viewBox="0 0 280 200" class="chart-svg"></svg>
+          </div>
+          <div class="chart-card">
+            <h3>Worm Comparison</h3>
+            <svg id="svg-worm" viewBox="0 0 280 200" class="chart-svg"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Over Break -->
+    <section id="screen-over-break" class="overlay-screen hidden">
+      <div class="panel-card narrow-panel">
+        <span class="eyebrow">OVER COMPLETE</span>
+        <h2 id="over-break-title">Choose Next Bowler</h2>
+        <p id="over-break-sub" class="muted">Same bowler cannot bowl consecutive overs.</p>
+        <div id="bowler-pick-list" class="bowler-pick-list"></div>
+      </div>
+    </section>
+
+    <!-- Innings Break -->
+    <section id="screen-innings-break" class="overlay-screen hidden">
+      <div class="panel-card wide-panel">
+        <div class="panel-header">
+          <div>
+            <span class="eyebrow">INNINGS BREAK</span>
+            <h2 id="ib-title">End of 1st Innings</h2>
+          </div>
+          <div id="ib-target-pill" class="target-big">TARGET: —</div>
+        </div>
+        <div id="ib-scorecard" class="scorecard-wrap"></div>
+        <div class="panel-footer">
+          <span id="ib-next-info" class="setup-summary"></span>
+          <button id="btn-start-innings-2" class="cta-btn">Start 2nd Innings →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Match Finished -->
+    <section id="screen-finished" class="overlay-screen hidden">
+      <div class="panel-card wide-panel celebration-panel">
+        <div id="confetti-layer" class="confetti-layer hidden" aria-hidden="true"></div>
+        <div class="panel-header">
+          <div>
+            <span id="fin-eyebrow" class="eyebrow">MATCH RESULT</span>
+            <h2 id="fin-result">Match Finished</h2>
+            <p id="fin-motm" class="motm-line"></p>
+          </div>
+          <div class="header-btns">
+            <button class="ghost-btn" id="btn-fin-ceremony">🏆 Replay Ceremony</button>
+            <button class="ghost-btn" id="btn-fin-analytics">📊 Charts</button>
+            <button class="ghost-btn" id="btn-fin-trophy" data-nav="tournament">🏆 32-Match Hub</button>
+            <button class="ghost-btn" data-nav="setup">Rematch</button>
+            <button class="cta-btn" data-nav="menu">Main Menu</button>
+          </div>
+        </div>
+
+        <!-- Championship Trophy Presentation Banner (only shown for Grand Final) -->
+        <div id="fin-championship-stage" class="championship-stage hidden">
+          <div class="trophy-icon-glow">🏆</div>
+          <div class="champ-copy">
+            <span class="champ-kicker">OFFICIAL NPL 2026 CHAMPIONSHIP PRESENTATION</span>
+            <h3 id="champ-stage-title">CHAMPIONS!</h3>
+            <p id="champ-stage-sub">Gold Medals • Team Photograph • Captain Lifts the Trophy • Fireworks &amp; Confetti</p>
+          </div>
+        </div>
+
+        <!-- Man of the Match Award Ceremony Card -->
+        <div id="fin-motm-stage" class="motm-stage-card">
+          <div class="motm-trophy-badge">🥇</div>
+          <div class="motm-stage-copy">
+            <small>MAN OF THE MATCH AWARD CEREMONY</small>
+            <strong id="motm-stage-name">—</strong>
+            <span id="motm-stage-summary">—</span>
+          </div>
+          <div class="motm-stage-comm" id="motm-stage-comm"></div>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" data-sc-tab="1">1st Innings</button>
+          <button class="tab-btn" data-sc-tab="2">2nd Innings</button>
+        </div>
+        <div id="fin-scorecard" class="scorecard-wrap"></div>
+      </div>
+    </section>
+
+    <!-- 32-Match NPL Trophy Tournament Hub -->
+    <section id="screen-tournament" class="overlay-screen hidden">
+      <div class="panel-card wide-panel">
+        <div class="panel-header">
+          <div>
+            <span class="eyebrow">8 NPL TEAMS • 32 MATCHES FOR THE TROPHY</span>
+            <h2>NPL 2026 Trophy Tournament</h2>
+          </div>
+          <div class="header-btns">
+            <button id="btn-play-next-fx" class="cta-btn small-cta">▶ Play My Next Match</button>
+            <button id="btn-sim-round" class="ghost-btn">⏩ Sim Next 4 Matches</button>
+            <button id="btn-reset-tournament" class="ghost-btn">↻ New 32-Match Season</button>
+            <button class="ghost-btn" data-nav="menu">← Menu</button>
+          </div>
+        </div>
+
+        <div class="trophy-toolbar">
+          <label>My Franchise:
+            <select id="trophy-team-select"></select>
+          </label>
+          <label>Overs:
+            <select id="trophy-overs-select">
+              <option value="2">2 Overs</option>
+              <option value="5" selected>5 Overs</option>
+              <option value="10">10 Overs</option>
+              <option value="20">20 Overs</option>
+            </select>
+          </label>
+          <div id="trophy-progress-pill" class="context-pill">0 / 32 MATCHES PLAYED</div>
+        </div>
+
+        <div id="trophy-champion-banner" class="champion-banner hidden"></div>
+
+        <div class="tab-bar">
+          <button class="tab-btn active" data-t-tab="fixtures">All 32 Fixtures</button>
+          <button class="tab-btn" data-t-tab="mine">My Team Fixtures</button>
+          <button class="tab-btn" data-t-tab="playoffs">Playoffs & Final (29–32)</button>
+          <button class="tab-btn" data-t-tab="standings">Points Table (8 Teams)</button>
+        </div>
+
+        <div id="tournament-body"></div>
+      </div>
+    </section>
+
+    <!-- Season Leaders -->
+    <section id="screen-leaders" class="overlay-screen hidden">
+      <div class="panel-card wide-panel">
+        <div class="panel-header">
+          <div>
+            <span class="eyebrow">SEASON STATS</span>
+            <h2>Orange Cap, Purple Cap & Six Kings</h2>
+          </div>
+          <button class="ghost-btn" data-nav="menu">← Menu</button>
+        </div>
+        <div id="leaders-summary" class="squad-header"></div>
+        <div id="leaders-grid" class="leaders-grid"></div>
+      </div>
+    </section>
+
+    <!-- Franchises & Squads (Categorized Batters, All-Rounders & Bowlers) -->
+    <section id="screen-franchises" class="overlay-screen hidden">
+      <div class="panel-card wide-panel">
+        <div class="panel-header">
+          <div>
+            <span class="eyebrow">8 NPL FRANCHISES</span>
+            <h2>Batters, All-Rounders & Bowlers</h2>
+          </div>
+          <button class="ghost-btn" data-nav="menu">← Menu</button>
+        </div>
+        <div id="franchise-tabs" class="franchise-tabs"></div>
+        <div id="squad-header" class="squad-header"></div>
+        <div id="squad-wrap" class="squad-sections-wrap"></div>
+      </div>
+    </section>
+
+    <!-- Upgraded NPL & Global Cricket Auction Studio -->
+    <section id="screen-auction" class="overlay-screen hidden">
+      <div class="panel-card wide-panel auction-v2-shell">
+        <div class="panel-header">
+          <div>
+            <span class="eyebrow">REAL CRICKET 2026 • OFFICIAL PLAYER AUCTION STUDIO</span>
+            <h2>NPL &amp; Global Franchise Auction Room</h2>
+          </div>
+          <div class="header-btns">
+            <a href="/npl7-auction" class="cta-btn small-cta" style="text-decoration:none;">📋 7-Team Auction Board (6 Ret • 15×7=105)</a>
+            <button class="ghost-btn" data-nav="menu">← Menu</button>
+          </div>
+        </div>
+
+        <nav class="auction-v2-tabs" aria-label="Auction views">
+          <button type="button" class="auc-tab-btn active" data-auc-tab="lobby">🏛 Lobby &amp; Setup</button>
+          <button type="button" class="auc-tab-btn" data-auc-tab="stage">🔨 Live Stage</button>
+          <button type="button" class="auc-tab-btn" data-auc-tab="draft">📋 Draft Board</button>
+          <button type="button" class="auc-tab-btn" data-auc-tab="pool">🔎 Player Pool</button>
+          <button type="button" class="auc-tab-btn" data-auc-tab="report">🏆 Report &amp; Top Sales</button>
+          <button type="button" class="auc-tab-btn" data-auc-tab="xi">👥 Post-Auction XI</button>
+          <button type="button" class="auc-tab-btn" data-auc-tab="classic">⚡ Quick-Sign</button>
+        </nav>
+
+        <!-- Pane 1: Lobby & Multi-League Setup -->
+        <div id="auc-pane-lobby" class="auc-pane">
+          <div class="auc-hero-banner">
+            <div>
+              <span class="eyebrow">NPL • IPL • PSL • BPL • BBL • SA20 • LPL • THE HUNDRED • MULTIPLAYER</span>
+              <h3>Live Broadcast Franchise Auction Arena</h3>
+              <p>Bid against strategy-driven AI owners or host a real-time multiplayer room with authoritative countdown timers, RTM cards, retentions, unsold rounds, and direct NPL squad transfers.</p>
+            </div>
+            <div id="auc-lobby-stats" class="auc-stat-strip"></div>
+          </div>
+
+          <div id="auc-modes-grid" class="auc-modes-grid"></div>
+
+          <div class="auc-setup-grid">
+            <div class="auc-box">
+              <h4>1. Select League &amp; Franchise</h4>
+              <div id="auc-league-pills" class="auc-league-pills"></div>
+              <p id="auc-league-desc" class="muted" style="font-size:11.5px;margin:4px 0 8px;"></p>
+              <div class="auc-form-row">
+                <label class="auc-field">Your Franchise
+                  <select id="auc-setup-franchise"></select>
+                </label>
+                <label class="auc-field">Owner Name
+                  <input id="auc-owner-name" type="text" placeholder="Franchise Owner" value="Franchise Owner" />
+                </label>
+                <label class="auc-field">Session Name (Optional)
+                  <input id="auc-session-name" type="text" placeholder="NPL 2026 Mega Auction" />
+                </label>
+              </div>
+              <div style="margin-top:9px;">
+                <small class="muted" style="font-size:10.5px;">FILTER PLAYER SETS (LEAVE EMPTY FOR ALL SETS)</small>
+                <div id="auc-cat-chips" class="auc-cat-chips"></div>
+              </div>
+            </div>
+
+            <div class="auc-box">
+              <h4>2. Configurable Auction Rules</h4>
+              <div class="auc-form-row">
+                <label class="auc-field">Purse Limit<input id="auc-rule-purse" type="number" step="0.5" min="10" /></label>
+                <label class="auc-field">Min Squad<input id="auc-rule-min-sq" type="number" min="5" max="25" /></label>
+                <label class="auc-field">Max Squad<input id="auc-rule-max-sq" type="number" min="5" max="30" /></label>
+                <label class="auc-field">Max Overseas<input id="auc-rule-max-ov" type="number" min="0" max="15" /></label>
+                <label class="auc-field">Timer (sec)<input id="auc-rule-timer" type="number" min="5" max="60" /></label>
+                <label class="auc-field">Base Increment<input id="auc-rule-step" type="number" step="0.25" min="0.25" /></label>
+              </div>
+              <label style="display:flex;align-items:center;gap:7px;margin-top:10px;font-size:12px;color:#e2e8f0;cursor:pointer;">
+                <input id="auc-rule-retentions" type="checkbox" checked /> Enable NPL Season 3 Retained Squads (8 Teams • Nepalese-Only Marquee Captains)
+              </label>
+              <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="auc-btn-start-new" class="cta-btn">🔨 Launch Live Auction Room →</button>
+              </div>
+
+              <hr style="border:none;border-top:1px solid rgba(148,163,184,0.22);margin:12px 0;" />
+              <h4>Join Multiplayer Room by Code</h4>
+              <div class="auc-join-row">
+                <input id="auc-join-code" type="text" maxlength="8" placeholder="RCXXXX" />
+                <button type="button" id="auc-btn-join-room" class="ghost-btn">🌐 Join / Reconnect</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="auc-lobby-retentions-box" class="auc-box" style="margin-top:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <div>
+                <h4 style="margin:0;">NPL Season 3 (2026) — Retained Players &amp; Nepalese Marquee Captains</h4>
+                <small class="muted" style="font-size:11px;">8 NPL Franchises • Nepalese-Only Marquee Captains (No Overseas Marquee Players) • Retained Players Auto-Assigned &amp; Excluded from Auction Pool</small>
+              </div>
+              <span class="auc-ret-caption-pill">🇳🇵 NEPALESE MARQUEE CAPTAINS ONLY</span>
+            </div>
+            <div id="auc-lobby-ret-tabs" class="auc-ret-tabs"></div>
+            <div id="auc-lobby-retentions" class="auc-retentions-grid"></div>
+          </div>
+
+          <div class="auc-box" style="margin-top:12px;">
+            <h4>Saved Auctions &amp; Open Multiplayer Rooms</h4>
+            <div id="auc-sessions-list" class="auc-sessions-list"></div>
+          </div>
+        </div>
+
+        <!-- Pane 2: Live Broadcast Stage -->
+        <div id="auc-pane-stage" class="auc-pane hidden"></div>
+
+        <!-- Pane 3: Draft / Squad Board -->
+        <div id="auc-pane-draft" class="auc-pane hidden">
+          <div id="auc-draft-grid" class="auc-draft-grid"></div>
+        </div>
+
+        <!-- Pane 4: Searchable Player Pool & Custom Editor -->
+        <div id="auc-pane-pool" class="auc-pane hidden">
+          <div class="auc-box" style="margin-bottom:10px;">
+            <div class="auc-form-row">
+              <label class="auc-field">League<select id="auc-pool-league"></select></label>
+              <label class="auc-field">Category<select id="auc-pool-category"><option value="">All Categories</option></select></label>
+              <label class="auc-field">Role
+                <select id="auc-pool-role">
+                  <option value="">All Roles</option>
+                  <option value="Batter">Batter</option>
+                  <option value="Wicketkeeper">Wicketkeeper</option>
+                  <option value="All-rounder">All-rounder</option>
+                  <option value="Fast Bowler">Fast Bowler</option>
+                  <option value="Spin Bowler">Spin Bowler</option>
+                </select>
+              </label>
+              <label class="auc-field">Origin
+                <select id="auc-pool-overseas">
+                  <option value="">All Players</option>
+                  <option value="0">Domestic Only</option>
+                  <option value="1">Overseas Only</option>
+                </select>
+              </label>
+              <label class="auc-field">Search<input id="auc-pool-search" type="text" placeholder="Search player / country..." /></label>
+            </div>
+            <div id="auc-pool-count" class="muted" style="font-size:11px;margin-top:6px;"></div>
+          </div>
+          <div class="table-wrap" style="max-height:290px;overflow-y:auto;margin-bottom:10px;">
+            <table class="data-table">
+              <thead><tr><th>Player</th><th>Category</th><th>Role</th><th class="num">OVR</th><th class="num">Mat / R / W</th><th class="num">Base</th><th class="num">Type</th></tr></thead>
+              <tbody id="auc-pool-tbody"></tbody>
+            </table>
+          </div>
+          <div class="auc-box">
+            <h4>Add / Edit Custom Auction Player</h4>
+            <div class="auc-form-row">
+              <label class="auc-field">Name<input id="auc-new-name" type="text" placeholder="Player name" /></label>
+              <label class="auc-field">Country<input id="auc-new-country" type="text" value="Nepal" /></label>
+              <label class="auc-field">Role
+                <select id="auc-new-role">
+                  <option>Batter</option><option>Wicketkeeper</option><option>All-rounder</option><option>Fast Bowler</option><option>Spin Bowler</option>
+                </select>
+              </label>
+              <label class="auc-field">Category
+                <select id="auc-new-cat">
+                  <option value="nepalese_domestic">Nepalese Domestic</option>
+                  <option value="emerging">Emerging</option>
+                  <option value="international">International</option>
+                  <option value="marquee">Marquee</option>
+                  <option value="icon">Icon</option>
+                </select>
+              </label>
+              <label class="auc-field">BAT<input id="auc-new-bat" type="number" value="80" min="20" max="99" /></label>
+              <label class="auc-field">BWL<input id="auc-new-bowl" type="number" value="65" min="20" max="99" /></label>
+              <label class="auc-field">Base (L)<input id="auc-new-base" type="number" value="20" min="5" max="200" /></label>
+              <div style="display:flex;align-items:flex-end;"><button type="button" id="auc-btn-save-player" class="cta-btn small-cta">Save Player</button></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pane 5: Report & Top Sales -->
+        <div id="auc-pane-report" class="auc-pane hidden">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+            <button type="button" id="auc-btn-export-csv" class="ghost-btn">⬇ Export CSV Report</button>
+          </div>
+          <div id="auc-report-body"></div>
+        </div>
+
+        <!-- Pane 6: Post-Auction Playing XI & NPL Sync -->
+        <div id="auc-pane-xi" class="auc-pane hidden">
+          <div class="auc-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+              <label class="auc-field" style="min-width:240px;">Select Franchise<select id="auc-xi-franchise"></select></label>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="auc-btn-save-xi" class="ghost-btn">💾 Save C / VC / WK</button>
+                <button type="button" id="auc-btn-sync-npl" class="cta-btn small-cta">🔄 Transfer All Squads to Live NPL Game</button>
+                <button type="button" id="auc-btn-xi-start-match" class="cta-btn small-cta" style="background:linear-gradient(95deg,#15803d,#22c55e);color:#fff;">🏏 Start Match Now →</button>
+              </div>
+            </div>
+            <div id="auc-xi-body"></div>
+          </div>
+        </div>
+
+        <!-- Pane 7: Classic Mini Quick-Sign (Preserved Original Feature) -->
+        <div id="auc-pane-classic" class="auc-pane hidden">
+          <div class="auction-toolbar">
+            <label>Bidding as:
+              <select id="auction-team-select"></select>
+            </label>
+            <div id="auction-purse-pill" class="context-pill">PURSE: 250L</div>
+            <button id="btn-reset-auction" class="ghost-btn">Reset Quick-Sign Pool</button>
+          </div>
+          <div id="auction-grid" class="auction-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Match History -->
+    <section id="screen-history" class="overlay-screen hidden">
+      <div class="panel-card wide-panel">
+        <div class="panel-header">
+          <div>
+            <span class="eyebrow">SQLITE ARCHIVE</span>
+            <h2>Match History & Scorecards</h2>
+          </div>
+          <button class="ghost-btn" data-nav="menu">← Menu</button>
+        </div>
+        <div id="history-wrap" class="table-wrap"></div>
+        <div id="history-detail" class="scorecard-wrap hidden"></div>
+      </div>
+    </section>
+
+    <!-- How to Play -->
+    <section id="screen-howto" class="overlay-screen hidden">
+      <div class="panel-card wide-panel">
+        <div class="panel-header">
+          <div>
+            <span class="eyebrow">CONTROLS & RULES</span>
+            <h2>How to Play Real Cricket 2026</h2>
+          </div>
+          <button class="ghost-btn" data-nav="menu">← Menu</button>
+        </div>
+        <div class="howto-grid">
+          <div class="howto-card">
+            <h3>🏏 Batting & Commentary</h3>
+            <ul>
+              <li><kbd>1</kbd>–<kbd>6</kbd> Shot • <kbd>L</kbd> Toggle Lofted vs Grounded</li>
+              <li><kbd>←</kbd>/<kbd>→</kbd> Aim • <kbd>↑</kbd>/<kbd>↓</kbd> Power • <kbd>SPACE</kbd> Swing</li>
+              <li><kbd>R</kbd> DRS Review on eligible LBW / caught-behind calls</li>
+              <li><kbd>K</kbd> Switch commentary: <strong>Dual नेपाली + हिन्दी</strong>, नेपाली, हिन्दी, or English</li>
+              <li><kbd>V</kbd> Toggle browser spoken voice commentary (TTS)</li>
+            </ul>
+          </div>
+          <div class="howto-card">
+            <h3>⚾ Bowling & Squads</h3>
+            <ul>
+              <li><kbd>1</kbd>–<kbd>6</kbd> Yorker, Good, Bouncer, Swing, Spin, Slower</li>
+              <li><kbd>F</kbd> Cycle <strong>Field Preset</strong> (Attacking Slips, Balanced, Powerplay, Defensive)</li>
+              <li><kbd>X</kbd> Open live <strong>Team XI</strong> tracker for all Batters & Bowlers</li>
+              <li><kbd>←</kbd>/<kbd>→</kbd> Line • <kbd>↑</kbd>/<kbd>↓</kbd> Length • <kbd>SPACE</kbd> Deliver</li>
+            </ul>
+          </div>
+          <div class="howto-card">
+            <h3>🏆 32-Match NPL Trophy</h3>
+            <ul>
+              <li><strong>8 NPL Teams</strong> play a <strong>28-Match</strong> single round-robin league (7 games each)</li>
+              <li>Top 4 qualify for <strong>4 Playoff Matches</strong>:</li>
+              <li><strong>M29:</strong> Qualifier 1 (#1 vs #2) • <strong>M30:</strong> Eliminator (#3 vs #4)</li>
+              <li><strong>M31:</strong> Qualifier 2 • <strong>M32:</strong> Grand Final for the NPL Trophy!</li>
+            </ul>
+          </div>
+        </div>
+        <div style="margin-top:16px;">
+          <span class="eyebrow">ARCADE &amp; BROADCAST UI REFERENCE GALLERY (15 SCREENS)</span>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;margin-top:8px;">
+            <figure style="margin:0;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.25);border-radius:8px;overflow:hidden;"><img src="/static/arcade_ref/ref_01_title_arena.jpg" alt="Title Arena" style="width:100%;height:92px;object-fit:cover;display:block;" /><figcaption style="padding:4px 6px;font-size:10.5px;color:#cbd5e1;">1. Title Arena</figcaption></figure>
+            <figure style="margin:0;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.25);border-radius:8px;overflow:hidden;"><img src="/static/arcade_ref/ref_02_team_lobby.jpg" alt="Team Lobby" style="width:100%;height:92px;object-fit:cover;display:block;" /><figcaption style="padding:4px 6px;font-size:10.5px;color:#cbd5e1;">2. Team Lobby</figcaption></figure>
+            <figure style="margin:0;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.25);border-radius:8px;overflow:hidden;"><img src="/static/arcade_ref/ref_03_play_match_modal.jpg" alt="Play Match Modal" style="width:100%;height:92px;object-fit:cover;display:block;" /><figcaption style="padding:4px 6px;font-size:10.5px;color:#cbd5e1;">3. Practice / League</figcaption></figure>
+            <figure style="margin:0;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.25);border-radius:8px;overflow:hidden;"><img src="/static/arcade_ref/ref_04_difficulty_modal.jpg" alt="Difficulty" style="width:100%;height:92px;object-fit:cover;display:block;" /><figcaption style="padding:4px 6px;font-size:10.5px;color:#cbd5e1;">4. Select Difficulty</figcaption></figure>
+            <figure style="margin:0;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.25);border-radius:8px;overflow:hidden;"><img src="/static/arcade_ref/ref_05_stadium_pitch.jpg" alt="Stadium Pitch" style="width:100%;height:92px;object-fit:cover;display:block;" /><figcaption style="padding:4px 6px;font-size:10.5px;color:#cbd5e1;">5. Stadium Pitch</figcaption></figure>
+            <figure style="margin:0;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.25);border-radius:8px;overflow:hidden;"><img src="/static/arcade_ref/ref_06_bowling_tip.jpg" alt="Bowling Tip" style="width:100%;height:92px;object-fit:cover;display:block;" /><figcaption style="padding:4px 6px;font-size:10.5px;color:#cbd5e1;">6. Bowling Tips</figcaption></figure>
+            <figure style="margin:0;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.25);border-radius:8px;overflow:hidden;"><img src="/static/arcade_ref/ref_07_select_openers.jpg" alt="Select Openers" style="width:100%;height:92px;object-fit:cover;display:block;" /><figcaption style="padding:4px 6px;font-size:10.5px;color:#cbd5e1;">7. Select Openers</figcaption></figure>
+            <figure style="margin:0;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.25);border-radius:8px;overflow:hidden;"><img src="/static/arcade_ref/ref_08_chase_target.jpg" alt="Chase Target" style="width:100%;height:92px;object-fit:cover;display:block;" /><figcaption style="padding:4px 6px;font-size:10.5px;color:#cbd5e1;">8. Chase Target</figcaption></figure>
+            <figure style="margin:0;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.25);border-radius:8px;overflow:hidden;"><img src="/static/arcade_ref/ref_09_openers_vs.jpg" alt="Openers VS" style="width:100%;height:92px;object-fit:cover;display:block;" /><figcaption style="padding:4px 6px;font-size:10.5px;color:#cbd5e1;">9. Openers VS</figcaption></figure>
+            <figure style="margin:0;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.25);border-radius:8px;overflow:hidden;"><img src="/static/arcade_ref/ref_10_confirm_openers.jpg" alt="Confirm Openers" style="width:100%;height:92px;object-fit:cover;display:block;" /><figcaption style="padding:4px 6px;font-size:10.5px;color:#cbd5e1;">10. Confirm Openers</figcaption></figure>
+            <figure style="margin:0;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.25);border-radius:8px;overflow:hidden;"><img src="/static/arcade_ref/ref_11_live_hud.jpg" alt="Live HUD" style="width:100%;height:92px;object-fit:cover;display:block;" /><figcaption style="padding:4px 6px;font-size:10.5px;color:#cbd5e1;">11. Live Shot HUD</figcaption></figure>
+            <figure style="margin:0;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.25);border-radius:8px;overflow:hidden;"><img src="/static/arcade_ref/ref_12_four_in_a_row.jpg" alt="Four in a Row" style="width:100%;height:92px;object-fit:cover;display:block;" /><figcaption style="padding:4px 6px;font-size:10.5px;color:#cbd5e1;">12. Four in a Row!</figcaption></figure>
+            <figure style="margin:0;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.25);border-radius:8px;overflow:hidden;"><img src="/static/arcade_ref/ref_13_chase_start.jpg" alt="Chase Start" style="width:100%;height:92px;object-fit:cover;display:block;" /><figcaption style="padding:4px 6px;font-size:10.5px;color:#cbd5e1;">13. Chase Start</figcaption></figure>
+            <figure style="margin:0;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.25);border-radius:8px;overflow:hidden;"><img src="/static/arcade_ref/ref_14_partnership_card.jpg" alt="Partnership Card" style="width:100%;height:92px;object-fit:cover;display:block;" /><figcaption style="padding:4px 6px;font-size:10.5px;color:#cbd5e1;">14. Partnership Card</figcaption></figure>
+            <figure style="margin:0;background:rgba(15,23,42,0.8);border:1px solid rgba(148,163,184,0.25);border-radius:8px;overflow:hidden;"><img src="/static/arcade_ref/ref_15_six_awesome.jpg" alt="Six Awesome" style="width:100%;height:92px;object-fit:cover;display:block;" /><figcaption style="padding:4px 6px;font-size:10.5px;color:#cbd5e1;">15. 6 Awesome!</figcaption></figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live 50 / 100 Milestone Celebration Broadcast Notification (2–3s pause & auto-resume) -->
+    <div id="milestone-overlay" class="milestone-overlay hidden" aria-live="assertive">
+      <div id="milestone-card" class="milestone-card">
+        <div id="ms-badge-big" class="ms-badge-big">50!</div>
+        <div id="ms-title" class="ms-title">FIFTY! WHAT A BRILLIANT INNINGS!</div>
+        <div id="ms-player-line" class="ms-player-line">Batter Raises Bat &amp; Helmet!</div>
+        <div id="ms-stats-pills" class="ms-stats-pills"></div>
+        <div id="ms-comm" class="ms-comm"></div>
+        <div class="ms-progress"><span id="ms-progress-bar"></span></div>
+        <button id="btn-skip-milestone" class="ghost-btn" type="button">Resume Match →</button>
+      </div>
+    </div>
+
+    <!-- Full Post-Match Presentation Ceremony (2–3 Min Configurable) -->
+    <section id="screen-ceremony" class="overlay-screen hidden" aria-label="Post-Match Trophy Ceremony">
+      <div class="panel-card wide-panel ceremony-shell">
+        <div class="ceremony-confetti" aria-hidden="true"></div>
+        <div class="ceremony-topbar">
+          <div>
+            <span id="cer-eyebrow" class="eyebrow">🏆 POST-MATCH PRESENTATION CEREMONY</span>
+            <h2 id="cer-title" style="margin:2px 0;">Trophy &amp; Awards Presentation</h2>
+          </div>
+          <div class="ceremony-controls">
+            <select id="cer-duration-select" title="Ceremony Duration">
+              <option value="60">1:00 Min</option>
+              <option value="120">2:00 Min</option>
+              <option value="150" selected>2:30 Min</option>
+              <option value="180">3:00 Min</option>
+              <option value="210">3:30 Min</option>
+            </select>
+            <button id="cer-btn-prev" class="mini-btn" type="button">◀</button>
+            <button id="cer-btn-pause" class="mini-btn" type="button">⏸ Pause</button>
+            <button id="cer-btn-next" class="mini-btn" type="button">▶</button>
+            <button id="cer-btn-voice" class="mini-btn" type="button">🎙 Voice On</button>
+            <button id="cer-btn-auto" class="mini-btn" type="button">Auto-Summary: ON</button>
+            <button id="cer-btn-replay" class="ghost-btn" type="button">↻ Replay</button>
+            <button id="cer-btn-skip" class="cta-btn small-cta" type="button">Skip Ceremony → Summary</button>
+          </div>
+        </div>
+        <div class="ceremony-progress-wrap">
+          <div class="ms-progress" style="margin:0;"><span id="cer-progress-bar"></span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div id="cer-chapters-bar" class="ceremony-chapters"></div>
+            <span id="cer-clock" class="context-pill">0:00 / 2:30</span>
+          </div>
+        </div>
+        <div id="cer-stage-box" class="cer-stage-box"></div>
+        <div id="cer-comm-bar" class="cer-comm-bar"></div>
+      </div>
+    </section>
+
+    <!-- Pause Modal -->
+    <section id="screen-pause" class="overlay-screen hidden">
+      <div class="panel-card narrow-panel center-text">
+        <span class="eyebrow">PAUSED</span>
+        <h2>Match Paused</h2>
+        <div class="pause-actions">
+          <button id="btn-resume" class="cta-btn">Resume Match</button>
+          <button id="btn-quit-menu" class="ghost-btn">Return to Main Menu</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/audio.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/renderer3d.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/ceremony.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/auction.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NPL 2026 — 7-Team Live Player Auction Management System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/npl7.css') }}" />
+</head>
+<body>
+  <div id="toast-box" class="toast-box"></div>
+
+  <header class="npl7-header no-print">
+    <div class="brand-left">
+      <div class="brand-badge">NPL 2026</div>
+      <div>
+        <h1>7-Team Live Player Auction Management System</h1>
+        <p class="subtitle">Custom Config: 7 Franchises • 6 Retained/Team (<strong>6×7=42</strong>) • 15 Sold/Team (<strong>15×7=105</strong>) • Max 21/Team (<strong>21×7=147</strong>)</p>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button id="btn-mute" class="hdr-btn" type="button">🔊 Sound ON</button>
+      <button id="btn-fullscreen" class="hdr-btn" type="button">⛶ Full Screen</button>
+      <button id="btn-print-all" class="hdr-btn" type="button">🖨 Print A4 Sheets</button>
+      <a class="hdr-btn" href="/api/npl7/export/csv">⬇ CSV</a>
+      <a class="hdr-btn" href="/api/npl7/export/excel">⬇ Excel</a>
+      <a class="hdr-btn" href="/api/npl7/export/pdf">⬇ PDF</a>
+      <a class="hdr-btn gold" href="/?open=setup">🏏 Start Match →</a>
+      <a class="hdr-btn" href="/">← Back to Game</a>
+    </div>
+  </header>
+
+  <!-- Live Calculation & Capacity Strip (15×7=105) -->
+  <section id="capacity-strip" class="capacity-strip no-print"></section>
+
+  <!-- Stage Tabs -->
+  <nav class="npl7-tabs no-print">
+    <button type="button" class="tab-btn active" data-tab="retention">1. Retention Stage (6 / Team)</button>
+    <button type="button" class="tab-btn" data-tab="live">2. Live Auction Board &amp; Paddles</button>
+    <button type="button" class="tab-btn" data-tab="tables">3. Seven Team Paper Sheets &amp; Squads</button>
+    <button type="button" class="tab-btn" data-tab="pool">4. Player Pool &amp; Filters</button>
+    <button type="button" class="tab-btn" data-tab="reports">5. Reports, History &amp; Admin</button>
+  </nav>
+
+  <main class="npl7-main">
+    <!-- TAB 1: RETENTION STAGE (EXACTLY 6 PER TEAM) -->
+    <section id="pane-retention" class="pane">
+      <div class="panel-bar no-print">
+        <div>
+          <strong>Retention Stage — Select Exactly 6 Players Per Team (Total: 6 × 7 = 42)</strong>
+          <span class="muted-note">Retained players cannot enter the auction pool. Demonstration players are clearly marked SAMPLE.</span>
+        </div>
+        <div class="bar-btns">
+          <button id="btn-load-s3" class="btn-secondary" type="button">📥 Load NPL S3 (2026) Retentions</button>
+          <button id="btn-auto-retain" class="btn-secondary" type="button">⚡ Demo Auto-Fill 6/Team (42)</button>
+          <button id="btn-go-live" class="btn-gold" type="button">Proceed to Live Auction →</button>
+        </div>
+      </div>
+
+      <div class="retention-controls no-print">
+        <label>Franchise
+          <select id="ret-team"></select>
+        </label>
+        <label>Player (Available Pool)
+          <select id="ret-player"></select>
+        </label>
+        <label>Retention Price (NPR L)
+          <input id="ret-price" type="number" min="0" value="35" />
+        </label>
+        <button id="btn-retain-submit" class="btn-gold" type="button">✓ Retain Player</button>
+      </div>
+
+      <div id="retention-grid" class="ret-grid"></div>
+
+      <div class="report-card" style="margin-top:14px;">
+        <h3>🏏 8-Team NPL Game Setup — 8 Teams × 6 Players = 48 Selected Slots</h3>
+        <p class="muted-note" style="margin-bottom:8px;">Game setup selection (not the actual official retention list). Janakpur Bolts officially retained only 5 players (slot 6 left open).</p>
+        <div id="npl8-retentions-grid" class="ret-grid"></div>
+      </div>
+
+      <div class="report-card" style="margin-top:14px;">
+        <h3>📋 NPL Season 3 (2026) — Reported Retained Players (7 Requested Teams, excl. Janakpur Bolts)</h3>
+        <p class="muted-note" style="margin-bottom:8px;">Kathmandu Gorkhas lists 5 player names in the provided report (1 slot unpopulated). No player names have been invented.</p>
+        <div id="s3-retentions-grid" class="ret-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PHYSICAL AUCTION BOARD & 7-TEAM BIDDING PADDLES -->
+    <section id="pane-live" class="pane hidden">
+      <div class="auction-board-layout">
+        <!-- Left: Central Display Board -->
+        <div class="central-board">
+          <div id="sold-overlay" class="hammer-overlay hidden">
+            <div id="hammer-stamp" class="hammer-stamp">SOLD!</div>
+            <div id="hammer-detail" class="hammer-detail"></div>
+          </div>
+
+          <div class="board-topbar">
+            <span class="live-pill">● LIVE AUCTION BOARD</span>
+            <span id="timer-display" class="timer-pill">00:15</span>
+            <button id="btn-timer-toggle" class="hdr-btn" type="button">▶ Start Timer</button>
+            <button id="btn-serial-mode" class="hdr-btn gold" type="button">🔁 Serial (No Timer • Max 204L)</button>
+            <button id="btn-next-serial" class="hdr-btn" type="button">Next Player →</button>
+            <button id="btn-auto-bid" class="hdr-btn" type="button">🤖 Auto Mode: OFF</button>
+          </div>
+
+          <div id="active-player-board" class="active-player-board"></div>
+
+          <div class="auctioneer-controls">
+            <button id="btn-undo-bid" class="btn-secondary" type="button">↩ Undo Last Bid</button>
+            <button id="btn-mark-sold" class="btn-sold" type="button">🔨 SOLD!</button>
+            <button id="btn-mark-unsold" class="btn-warn" type="button">UNSOLD</button>
+            <button id="btn-mark-withdrawn" class="btn-danger" type="button">WITHDRAWN</button>
+            <button id="btn-reset-player" class="btn-secondary" type="button">↻ Reset Player</button>
+          </div>
+
+          <div class="announcement-box">
+            <strong>📣 Auctioneer Announcement:</strong>
+            <span id="announcer-text">Select a player or click a franchise paddle below to start bidding!</span>
+          </div>
+
+          <div class="bid-hist-box">
+            <h4>Live Bid History (Current Player)</h4>
+            <div id="live-bid-history" class="bid-hist-list"></div>
+          </div>
+        </div>
+
+        <!-- Right: 7-Team Manual Bidding Paddles -->
+        <aside class="paddles-panel">
+          <h3>7-Team Manual Bidding Paddles</h3>
+          <div class="custom-bid-bar">
+            <label>Custom Bid (NPR L): <input id="paddle-custom-amt" type="number" min="1" placeholder="Auto" /></label>
+          </div>
+          <div id="paddles-grid" class="paddles-grid"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 3: SEVEN INDIVIDUAL PAPER-STYLE SQUAD TABLES (PRINTABLE A4) -->
+    <section id="pane-tables" class="pane hidden">
+      <div class="panel-bar no-print">
+        <div class="filter-chips" id="table-filters">
+          <button type="button" class="chip active" data-filter="all">All Players</button>
+          <button type="button" class="chip" data-filter="Retained">Retained</button>
+          <button type="button" class="chip" data-filter="SOLD">Newly Purchased</button>
+          <button type="button" class="chip" data-filter="nepal">Nepalese</button>
+          <button type="button" class="chip" data-filter="overseas">Overseas</button>
+          <button type="button" class="chip" data-filter="Batter">Batters</button>
+          <button type="button" class="chip" data-filter="Bowler">Bowlers</button>
+          <button type="button" class="chip" data-filter="All-rounder">All-rounders</button>
+          <button type="button" class="chip" data-filter="Wicketkeeper">Wicketkeepers</button>
+        </div>
+        <div class="bar-btns">
+          <button id="btn-auto-fill-105" class="btn-secondary" type="button">⚡ Demo Fill Sold Slots (15×7=105)</button>
+          <button class="btn-gold" type="button" onclick="window.print()">🖨 Print A4 Sheets</button>
+        </div>
+      </div>
+      <div id="seven-tables-grid" class="seven-tables-grid"></div>
+    </section>
+
+    <!-- TAB 4: PLAYER POOL SEARCH & FILTER -->
+    <section id="pane-pool" class="pane hidden">
+      <div class="panel-bar no-print">
+        <input id="pool-search" class="search-input" type="text" placeholder="Search player name, country, or role..." />
+        <select id="pool-role-filter">
+          <option value="">All Roles</option>
+          <option>Batter</option>
+          <option>Wicketkeeper</option>
+          <option>All-rounder</option>
+          <option>Fast Bowler</option>
+          <option>Spin Bowler</option>
+        </select>
+        <select id="pool-origin-filter">
+          <option value="">All Nationalities</option>
+          <option value="dom">Nepalese Only</option>
+          <option value="ov">Overseas Only</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="dark-table">
+          <thead>
+            <tr><th>Name</th><th>Country</th><th>Role</th><th>Category</th><th>Base (L)</th><th>Source</th><th>Action</th></tr>
+          </thead>
+          <tbody id="pool-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: REPORTS, HISTORY & ADMIN CONTROLS -->
+    <section id="pane-reports" class="pane hidden">
+      <div class="reports-grid">
+        <div class="report-card">
+          <h3>📊 Team-Wise Spending &amp; Remaining Budget</h3>
+          <table class="dark-table">
+            <thead><tr><th>Franchise</th><th>Ret/6</th><th>Sold/15</th><th>Total/21</th><th>Spent (L)</th><th>Rem (L)</th></tr></thead>
+            <tbody id="rep-teams-tbody"></tbody>
+          </table>
+        </div>
+        <div class="report-card">
+          <h3>⚙️ Administrator Rules &amp; Controls</h3>
+          <div class="settings-form">
+            <label>Starting Purse / Team (NPR L)<input id="set-purse" type="number" min="200" max="10000" /></label>
+            <label>Max Overseas / Team<input id="set-os" type="number" min="0" max="10" /></label>
+            <label>Min Nepalese / Team<input id="set-np" type="number" min="0" max="21" /></label>
+            <label>Countdown Timer (sec)<input id="set-timer" type="number" min="5" max="60" /></label>
+            <button id="btn-save-settings" class="btn-gold" type="button">Save Rules</button>
+          </div>
+          <hr class="sep" />
+          <div class="bar-btns">
+            <button id="btn-close-auction" class="btn-secondary" type="button">🔒 Close Official Auction</button>
+            <button id="btn-reset-all" class="btn-danger" type="button">⚠ Reset Entire Auction</button>
+          </div>
+        </div>
+        <div class="report-card full-span">
+          <h3>🚫 Unsold &amp; Withdrawn Players</h3>
+          <div id="rep-unsold-box"></div>
+        </div>
+        <div class="report-card full-span">
+          <h3>🧾 Recent Financial Transactions Ledger</h3>
+          <table class="dark-table">
+            <thead><tr><th>Time</th><th>Franchise</th><th>Type</th><th>Amount (L)</th><th>Balance After (L)</th><th>Note</th></tr></thead>
+            <tbody id="rep-tx-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/npl7.js') }}"></script>
+</body>
+</html>

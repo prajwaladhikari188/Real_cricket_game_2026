@@ -1,0 +1,1278 @@
+/* === REAL CRICKET 2026 — Broadcast IPL/NPL Auction Room UI === */
+
+.auction-v2-shell {
+  max-width: 1380px !important;
+  width: 97% !important;
+  max-height: 92vh !important;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background:
+    linear-gradient(180deg, rgba(6, 12, 28, 0.90) 0%, rgba(10, 16, 36, 0.96) 100%),
+    url('/static/auction/hall_circle.jpg') center/cover no-repeat;
+  border: 2px solid rgba(250, 204, 21, 0.65);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72);
+}
+
+.auction-v2-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-bottom: 1px solid rgba(250, 204, 21, 0.28);
+  padding-bottom: 8px;
+}
+
+.auc-tab-btn {
+  padding: 7px 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.auc-tab-btn:hover {
+  border-color: #facc15;
+  color: #fef08a;
+}
+
+.auc-tab-btn.active {
+  background: linear-gradient(95deg, #b45309 0%, #eab308 100%);
+  color: #0f172a;
+  border-color: #fef08a;
+  box-shadow: 0 4px 14px rgba(250, 204, 21, 0.28);
+}
+
+.auc-pane {
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.auc-pane.hidden {
+  display: none !important;
+}
+
+/* Mode Gallery (Uses Uploaded Auction Images) */
+.auc-hero-banner {
+  position: relative;
+  border-radius: 14px;
+  padding: 18px 22px;
+  margin-bottom: 14px;
+  background:
+    linear-gradient(92deg, rgba(6, 12, 30, 0.94) 30%, rgba(127, 29, 29, 0.55) 100%),
+    url('/static/auction/hall_circle.jpg') center/cover no-repeat;
+  border: 1.5px solid rgba(250, 204, 21, 0.55);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.auc-hero-banner h3 {
+  margin: 2px 0 4px;
+  font-size: 22px;
+  color: #ffffff;
+}
+
+.auc-hero-banner p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #e2e8f0;
+  max-width: 680px;
+}
+
+.auc-stat-strip {
+  display: flex;
+  gap: 10px;
+}
+
+.auc-stat-pill {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  border-radius: 10px;
+  padding: 8px 14px;
+  text-align: center;
+  min-width: 90px;
+}
+
+.auc-stat-pill strong {
+  display: block;
+  font-size: 20px;
+  color: #facc15;
+}
+
+.auc-stat-pill small {
+  font-size: 10px;
+  color: #cbd5e1;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.auc-modes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.auc-mode-card {
+  position: relative;
+  min-height: 112px;
+  border-radius: 12px;
+  padding: 12px;
+  border: 1.5px solid rgba(148, 163, 184, 0.30);
+  background-size: cover;
+  background-position: center;
+  color: #f8fafc;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-align: left;
+  overflow: hidden;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.auc-mode-card:hover {
+  transform: translateY(-2px);
+  border-color: #fde047;
+}
+
+.auc-mode-card.active {
+  border-color: #facc15;
+  box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45), 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.auc-mode-card .mode-tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: #facc15;
+  color: #0f172a;
+}
+
+.auc-mode-card strong {
+  font-size: 14px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.auc-mode-card small {
+  font-size: 11px;
+  color: #e2e8f0;
+  margin-top: 2px;
+  line-height: 1.25;
+}
+
+/* Setup Form Grid */
+.auc-setup-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 960px) {
+  .auc-setup-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.auc-box {
+  background: rgba(15, 23, 42, 0.84);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 12px;
+  padding: 13px;
+}
+
+.auc-box h4 {
+  margin: 0 0 9px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #facc15;
+}
+
+.auc-league-pills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.auc-league-btn {
+  padding: 8px 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.26);
+  background: rgba(30, 41, 59, 0.88);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.auc-league-btn.active {
+  background: linear-gradient(95deg, #1d4ed8 0%, #3b82f6 100%);
+  border-color: #facc15;
+  color: #ffffff;
+}
+
+.auc-league-btn small {
+  display: block;
+  font-size: 9.5px;
+  color: #cbd5e1;
+  font-weight: 500;
+}
+
+.auc-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.auc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.auc-field input,
+.auc-field select {
+  background: rgba(2, 6, 23, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 6px;
+  padding: 6px 8px;
+  color: #f8fafc;
+  font-size: 12px;
+}
+
+.auc-cat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.auc-cat-chip {
+  font-size: 10.5px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.85);
+  color: #e2e8f0;
+  cursor: pointer;
+}
+
+.auc-cat-chip.active {
+  background: #facc15;
+  color: #0f172a;
+  border-color: #fef08a;
+  font-weight: 800;
+}
+
+.auc-join-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.auc-join-row input {
+  background: rgba(2, 6, 23, 0.9);
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  border-radius: 6px;
+  padding: 7px 10px;
+  color: #f8fafc;
+  text-transform: uppercase;
+  font-weight: 700;
+  width: 140px;
+}
+
+.auc-sessions-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.auc-session-item {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 9px;
+  padding: 9px 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.auc-session-item strong {
+  display: block;
+  font-size: 12.5px;
+  color: #f8fafc;
+}
+
+.auc-session-item small {
+  color: #94a3b8;
+  font-size: 10.5px;
+}
+
+/* === LIVE BROADCAST STAGE === */
+.auc-stage-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: rgba(2, 6, 23, 0.78);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  border-radius: 10px;
+  padding: 7px 12px;
+  margin-bottom: 10px;
+}
+
+.auc-stage-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+}
+
+.auc-room-pill {
+  background: #1e3a8a;
+  color: #fef08a;
+  border: 1px solid #60a5fa;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 10.5px;
+}
+
+.auc-live-badge {
+  background: #dc2626;
+  color: #ffffff;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  animation: auc-pulse 1.5s infinite;
+}
+
+@keyframes auc-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
+}
+
+.auc-stage-layout {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 1020px) {
+  .auc-stage-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.auc-spotlight {
+  position: relative;
+  border-radius: 14px;
+  padding: 16px;
+  overflow: hidden;
+  border: 2px solid rgba(250, 204, 21, 0.65);
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 410px;
+}
+
+.auc-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 12, 30, 0.42) 0%, rgba(6, 12, 30, 0.68) 65%, rgba(2, 6, 23, 0.86) 100%);
+  pointer-events: none;
+}
+
+.auc-spotlight > * {
+  position: relative;
+  z-index: 1;
+}
+
+.auc-player-hero {
+  display: grid;
+  grid-template-columns: 128px 1fr auto;
+  gap: 14px;
+  align-items: center;
+}
+
+@media (max-width: 680px) {
+  .auc-player-hero {
+    grid-template-columns: 1fr;
+  }
+}
+
+.auc-avatar-card {
+  width: 124px;
+  height: 140px;
+  border-radius: 12px;
+  border: 2px solid #facc15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+  background: linear-gradient(155deg, #1e3a8a 0%, #0f172a 100%);
+}
+
+.auc-avatar-initials {
+  font-size: 38px;
+  font-weight: 900;
+  color: #f8fafc;
+  letter-spacing: 0.04em;
+}
+
+.auc-avatar-flag {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  font-size: 20px;
+}
+
+.auc-avatar-jersey {
+  position: absolute;
+  bottom: 6px;
+  left: 8px;
+  font-size: 11px;
+  font-weight: 900;
+  color: #fef08a;
+  background: rgba(15, 23, 42, 0.85);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.auc-avatar-ov {
+  position: absolute;
+  bottom: 6px;
+  right: 7px;
+  font-size: 9px;
+  font-weight: 900;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #0284c7;
+  color: #ffffff;
+}
+
+.auc-player-info .auc-cat-pill {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 4px;
+  color: #0f172a;
+  text-transform: uppercase;
+  margin-right: 6px;
+}
+
+.auc-player-info h3 {
+  margin: 4px 0 3px;
+  font-size: 28px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+}
+
+.auc-player-sub {
+  font-size: 12.5px;
+  color: #e2e8f0;
+  margin-bottom: 8px;
+}
+
+.auc-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(56px, 1fr));
+  gap: 6px;
+}
+
+.auc-stat-box {
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  border-radius: 7px;
+  padding: 5px 6px;
+  text-align: center;
+}
+
+.auc-stat-box small {
+  display: block;
+  font-size: 9px;
+  color: #94a3b8;
+  text-transform: uppercase;
+}
+
+.auc-stat-box strong {
+  font-size: 13.5px;
+  color: #f8fafc;
+}
+
+/* Countdown Ring */
+.auc-timer-box {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  border: 5px solid #facc15;
+  background: rgba(2, 6, 23, 0.9);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 22px rgba(250, 204, 21, 0.35);
+}
+
+.auc-timer-box.urgent {
+  border-color: #ef4444;
+  box-shadow: 0 0 26px rgba(239, 68, 68, 0.72);
+  animation: auc-pulse 0.6s infinite;
+}
+
+.auc-timer-box strong {
+  font-size: 26px;
+  font-weight: 900;
+  color: #fef08a;
+  line-height: 1;
+}
+
+.auc-timer-box small {
+  font-size: 9px;
+  color: #94a3b8;
+  letter-spacing: 0.08em;
+}
+
+/* Bid Showcase Bar */
+.auc-bid-showcase {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1.2fr;
+  gap: 10px;
+  background: linear-gradient(95deg, rgba(15, 23, 42, 0.94) 0%, rgba(30, 58, 138, 0.78) 50%, rgba(127, 29, 29, 0.80) 100%);
+  border: 1.5px solid rgba(250, 204, 21, 0.55);
+  border-radius: 12px;
+  padding: 12px 14px;
+  align-items: center;
+}
+
+.auc-bid-cell small {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  color: #cbd5e1;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.auc-bid-cell .auc-price-big {
+  font-size: 28px;
+  font-weight: 900;
+  color: #facc15;
+  transition: transform 0.16s ease;
+}
+
+.auc-bid-cell .auc-price-big.bump {
+  transform: scale(1.14);
+}
+
+.auc-leader-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.auc-leader-badge img {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #ffffff;
+  border: 1.5px solid #facc15;
+}
+
+.auc-leader-badge strong {
+  font-size: 15px;
+  color: #ffffff;
+}
+
+/* Auction Controls */
+.auc-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+
+.auc-bid-btn-main {
+  padding: 11px 22px;
+  border-radius: 10px;
+  border: 2px solid #fef08a;
+  background: linear-gradient(95deg, #d97706 0%, #facc15 100%);
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(250, 204, 21, 0.35);
+  transition: transform 0.12s ease;
+}
+
+.auc-bid-btn-main:hover:not(:disabled) {
+  transform: scale(1.03);
+}
+
+.auc-bid-btn-main:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.auc-mini-ctrl {
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  background: rgba(15, 23, 42, 0.90);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auc-mini-ctrl:hover:not(:disabled) {
+  border-color: #facc15;
+  color: #fef08a;
+}
+
+.auc-mini-ctrl.danger {
+  border-color: rgba(239, 68, 68, 0.65);
+  color: #fca5a5;
+}
+
+.auc-mini-ctrl.active-on {
+  background: #16a34a;
+  color: #ffffff;
+  border-color: #86efac;
+}
+
+/* SOLD / UNSOLD Stamp Overlay with Uploaded Confetti Backdrop */
+.auc-hammer-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 18px;
+  background:
+    linear-gradient(180deg, rgba(6, 12, 30, 0.78) 0%, rgba(127, 29, 29, 0.86) 100%),
+    url('/static/auction/confetti_arena.jpg') center/cover no-repeat;
+  animation: auc-stamp-in 0.32s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.auc-hammer-overlay.unsold {
+  background:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.88) 0%, rgba(55, 65, 81, 0.90) 100%),
+    url('/static/auction/sold_overlay.jpg') center/cover no-repeat;
+}
+
+.auc-hammer-overlay.hidden {
+  display: none !important;
+}
+
+@keyframes auc-stamp-in {
+  from { opacity: 0; transform: scale(1.28) rotate(-4deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.auc-stamp-badge {
+  font-size: 48px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  padding: 8px 28px;
+  border-radius: 12px;
+  border: 5px solid #22c55e;
+  color: #bbf7d0;
+  background: rgba(6, 78, 59, 0.85);
+  transform: rotate(-6deg);
+  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.6);
+  margin-bottom: 10px;
+}
+
+.auc-hammer-overlay.unsold .auc-stamp-badge {
+  border-color: #f87171;
+  color: #fecaca;
+  background: rgba(127, 29, 29, 0.85);
+}
+
+/* Right Dashboard — Franchise Purse Table */
+.auc-purse-panel {
+  background: rgba(10, 16, 36, 0.92);
+  border: 1.5px solid rgba(250, 204, 21, 0.42);
+  border-radius: 14px;
+  padding: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.auc-purse-panel h4 {
+  margin: 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #facc15;
+  display: flex;
+  justify-content: space-between;
+}
+
+.auc-fr-row {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 7px 8px;
+  border-radius: 8px;
+  background: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  transition: all 0.16s ease;
+}
+
+.auc-fr-row.leading {
+  border-color: #facc15;
+  background: linear-gradient(90deg, rgba(180, 83, 9, 0.55) 0%, rgba(30, 41, 59, 0.92) 100%);
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.32);
+}
+
+.auc-fr-row.human {
+  border-left: 4px solid #38bdf8;
+}
+
+.auc-fr-logo {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 900;
+  color: #ffffff;
+}
+
+.auc-fr-row strong {
+  display: block;
+  font-size: 12px;
+  color: #f8fafc;
+}
+
+.auc-fr-row small {
+  font-size: 10px;
+  color: #cbd5e1;
+}
+
+.auc-fr-purse {
+  text-align: right;
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #fde047;
+}
+
+.auc-bid-ticker {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-top: 4px;
+}
+
+.auc-ticker-chip {
+  flex: 0 0 auto;
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  color: #f8fafc;
+}
+
+/* Draft / Squad Board */
+.auc-draft-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 10px;
+}
+
+.auc-draft-col {
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.auc-draft-col-head {
+  padding-bottom: 6px;
+  margin-bottom: 7px;
+  border-bottom: 2px solid #facc15;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.auc-draft-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  padding: 4px 6px;
+  border-radius: 5px;
+  background: rgba(30, 41, 59, 0.72);
+  margin-bottom: 4px;
+}
+
+/* Top Sales SA20-style Graphic */
+.auc-top-sales-hero {
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+  background:
+    linear-gradient(95deg, rgba(6, 12, 30, 0.88) 40%, rgba(15, 23, 42, 0.72) 100%),
+    url('/static/auction/top_sales.jpg') center/cover no-repeat;
+  border: 1.5px solid #facc15;
+}
+
+.auc-top-row {
+  display: grid;
+  grid-template-columns: 32px 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 10px;
+  margin-bottom: 5px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.90) 0%, rgba(30, 58, 138, 0.75) 100%);
+  border-left: 4px solid #facc15;
+}
+
+.auc-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.auc-kpi-card {
+  background: rgba(15, 23, 42, 0.92);
+  border: 1.5px solid rgba(250, 204, 21, 0.45);
+  border-radius: 10px;
+  padding: 11px 13px;
+}
+
+.auc-kpi-card small {
+  color: #facc15;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.auc-kpi-card strong {
+  display: block;
+  font-size: 16px;
+  color: #ffffff;
+  margin: 3px 0;
+}
+
+.auc-kpi-card span {
+  font-size: 12px;
+  color: #cbd5e1;
+}
+
+.auc-stage-switcher {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.auc-stage-dot {
+  padding: 3px 7px;
+  font-size: 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  cursor: pointer;
+}
+
+.auc-stage-dot.active {
+  background: #facc15;
+  color: #0f172a;
+  font-weight: 800;
+}
+
+/* === NPL 2026 Official Broadcast Stage Layout (Uploaded Reference Image) === */
+.auc-npl-topbar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #061433 0%, #0f2964 50%, #061433 100%);
+  border: 1.5px solid #facc15;
+}
+
+.auc-npl-brand {
+  font-weight: 900;
+  color: #facc15;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.auc-npl-center-title {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #fde047;
+  text-shadow: 0 2px 10px rgba(250, 204, 21, 0.35);
+}
+
+.auc-npl-budget-strip {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.auc-npl-pill {
+  background: rgba(2, 6, 23, 0.82);
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  border-radius: 8px;
+  padding: 4px 10px;
+  text-align: right;
+}
+
+.auc-npl-pill small {
+  display: block;
+  font-size: 9px;
+  color: #93c5fd;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.auc-npl-pill strong {
+  font-size: 12.5px;
+  color: #fef08a;
+}
+
+.auc-npl-bottom-dock {
+  display: grid;
+  grid-template-columns: 1.4fr 0.7fr 0.9fr 1.15fr 1fr;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: linear-gradient(95deg, rgba(6, 20, 51, 0.96) 0%, rgba(15, 38, 92, 0.95) 55%, rgba(6, 20, 51, 0.97) 100%);
+  border: 2px solid #38bdf8;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+@media (max-width: 1080px) {
+  .auc-npl-bottom-dock {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.auc-stepper-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.auc-step-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1.5px solid #38bdf8;
+  background: #0f2964;
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 900;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.auc-step-btn:hover {
+  background: #1d4ed8;
+}
+
+.auc-step-val {
+  min-width: 96px;
+  text-align: center;
+  background: rgba(2, 6, 23, 0.9);
+  border: 1.5px solid #facc15;
+  border-radius: 6px;
+  padding: 5px 8px;
+  color: #ffffff;
+  font-weight: 900;
+  font-size: 14px;
+}
+
+.auc-bid-now-gold {
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 8px;
+  border: 2px solid #fef08a;
+  background: linear-gradient(95deg, #f59e0b 0%, #facc15 100%);
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  box-shadow: 0 4px 16px rgba(250, 204, 21, 0.45);
+}
+
+.auc-bid-now-gold:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.auc-dock-history {
+  font-size: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 82px;
+  overflow-y: auto;
+}
+
+.auc-dock-hist-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  padding-bottom: 2px;
+}
+
+.auc-dock-hist-row strong {
+  color: #fde047;
+}
+
+.auc-npl-nav-strip {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+@media (max-width: 820px) {
+  .auc-npl-nav-strip {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.auc-npl-nav-btn {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: linear-gradient(180deg, #0f2964 0%, #071636 100%);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.auc-npl-nav-btn:hover {
+  border-color: #facc15;
+  color: #fef08a;
+}
+
+.auc-npl-nav-btn.highlight {
+  background: linear-gradient(95deg, #15803d 0%, #16a34a 100%);
+  border-color: #86efac;
+  color: #ffffff;
+}
+
+/* Lobby & Setup: NPL Season 3 Retained Players & Nepalese-Only Marquee Grid */
+.auc-ret-caption-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(250, 204, 21, 0.55);
+  color: #fde047;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.auc-ret-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.auc-ret-tab-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.auc-ret-tab-btn:hover {
+  border-color: #facc15;
+  color: #fef08a;
+}
+
+.auc-ret-tab-btn.active {
+  background: linear-gradient(95deg, #d97706 0%, #f59e0b 100%);
+  border-color: #fde047;
+  color: #0f172a;
+  font-weight: 800;
+}
+
+.auc-retentions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.auc-ret-card {
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.auc-ret-card.selected {
+  border-color: #facc15;
+  background: linear-gradient(180deg, rgba(30, 58, 138, 0.55) 0%, rgba(15, 23, 42, 0.92) 100%);
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.25);
+}
+
+.auc-ret-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 6px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  padding-bottom: 6px;
+}
+
+.auc-ret-head strong {
+  display: block;
+  font-size: 13px;
+  color: #f8fafc;
+}
+
+.auc-ret-head small {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.auc-ret-you {
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #facc15;
+  color: #0f172a;
+}
+
+.auc-ret-marquee {
+  font-size: 11.5px;
+  padding: 5px 7px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  color: #fef08a;
+}
+
+.auc-ret-note {
+  font-size: 10.5px;
+  color: #38bdf8;
+  line-height: 1.3;
+}
+
+.auc-ret-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.auc-ret-list li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: #e2e8f0;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.auc-ret-list li.is-marquee {
+  background: rgba(250, 204, 21, 0.1);
+  color: #fef9c3;
+  font-weight: 700;
+}
+
+.auc-ret-list .num {
+  color: #94a3b8;
+  font-size: 10.5px;
+  min-width: 16px;
+}
+
+.auc-ret-list .pname {
+  flex: 1;
+}
+
+.auc-ret-list .m-tag {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(245, 158, 11, 0.25);
+  color: #fde047;
+}
